@@ -17,7 +17,7 @@ ARG NODE_VERSION=24
 FROM node:${NODE_VERSION}-alpine AS client
 WORKDIR /app/client
 COPY client/package.json client/package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY client/ ./
 # The client compiles against the API's shared type declarations.
 COPY server/shared/ /app/server/shared/
@@ -27,7 +27,7 @@ RUN npm run build
 FROM node:${NODE_VERSION}-alpine AS server
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY server/ ./
 RUN npm run build
 
@@ -35,7 +35,7 @@ RUN npm run build
 FROM node:${NODE_VERSION}-alpine AS deps
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --ignore-scripts
 
 # --------------------------------------------------------------------- runtime
 FROM node:${NODE_VERSION}-alpine
