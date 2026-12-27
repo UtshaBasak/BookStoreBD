@@ -6,7 +6,7 @@ All eight are complete.
 
 **Current baseline.** Lint, type-check, build and boot are green from a clean
 `npm ci`, with zero dependency vulnerabilities in all three package roots.
-**571 tests** (397 server, 174 client) gate every push. CodeQL reports five
+**1332 tests** (961 server, 371 client) gate every push. CodeQL reports five
 findings, all confirmed false positives.
 
 | Order | Task | Phase | Depends on | Outcome |
