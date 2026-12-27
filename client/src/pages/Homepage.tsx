@@ -47,6 +47,15 @@ export default function Homepage() {
   useEffect(() => () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
   }, []);
+  // Escape closes the menu, wherever the focus is.
+  useEffect(() => {
+    if (!showDropdown) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowDropdown(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showDropdown]);
   const [searchInput, setSearchInput] = useState('');
   const navigate = useNavigate();
   const toast = useToast();
@@ -256,9 +265,6 @@ export default function Homepage() {
           // it moves from the chip into the menu.
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setShowDropdown(false);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setShowDropdown(false);
           }}
         >
           <button

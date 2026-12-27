@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SnackbarProvider } from 'notistack';
@@ -191,5 +191,34 @@ describe('the drawer', () => {
     await userEvent.click(await screen.findByRole('button', { name: /take a look/i }));
     expect(await screen.findByText(/recorded in the audit log/i)).toBeInTheDocument();
     expect(screen.getByText('buy now')).toBeInTheDocument();
+  });
+
+  describe('closing it', () => {
+    const openDrawer = async () => {
+      stub([flag()]);
+      renderPage();
+      await userEvent.click(await screen.findByRole('button', { name: /take a look/i }));
+      // The drawer has loaded, not only opened.
+      await screen.findByRole('button', { name: /looks fine/i });
+      return screen.getByRole('dialog', { name: 'Flag details' });
+    };
+
+    it('takes a press on the page behind it', async () => {
+      const drawer = await openDrawer();
+      await userEvent.click(drawer.parentElement as HTMLElement);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('takes Escape', async () => {
+      await openDrawer();
+      await userEvent.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('does not happen for a press inside it', async () => {
+      const drawer = await openDrawer();
+      await userEvent.click(within(drawer).getByRole('heading', { name: 'Cheap phones' }));
+      expect(drawer).toBeInTheDocument();
+    });
   });
 });

@@ -57,13 +57,14 @@ export default function UpdateProfile() {
     const { data: profile } = useProfile(userEmail, { enabled: Boolean(userEmail) });
     const stored = isOwnProfile(profile) ? profile : null;
 
-    // Arriving from a step of the profile set-up: to that field, ready to type.
+    // Arriving from a step of the profile set-up, or for the bKash number: to
+    // that field, ready to type.
     useEffect(() => {
-        if (!profile || !hash || payoutFirst) return;
+        if (!profile || !hash) return;
         const field = document.getElementById(decodeURIComponent(hash.slice(1)));
         field?.scrollIntoView({ block: 'center' });
         if (field instanceof HTMLInputElement) field.focus({ preventScroll: true });
-    }, [profile, hash, payoutFirst]);
+    }, [profile, hash]);
 
     /**
      * The saved profile is the starting point; an edit is kept as an override
@@ -493,7 +494,6 @@ export default function UpdateProfile() {
                                 inputMode="numeric"
                                 autoComplete="off"
                                 placeholder="01XXXXXXXXX"
-                                autoFocus={payoutFirst}
                                 aria-describedby="bkash-help"
                             />
                             <small id="bkash-help" className="pf-help">

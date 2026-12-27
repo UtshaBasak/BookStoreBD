@@ -86,7 +86,7 @@ export default function SignUp() {
         const data = (await res.json()) as ApiError;
         if (res.ok) {
             setOtpMsg(t('OTP verified. Completing registration...', 'কোড যাচাই হয়েছে। নিবন্ধন শেষ হচ্ছে...'), true);
-            handleSubmitFinal();
+            await handleSubmitFinal();
         } else {
             setOtpMsg(data.message || t('Invalid OTP. Try again.', 'কোডটি সঠিক নয়। আবার চেষ্টা করুন।'));
         }

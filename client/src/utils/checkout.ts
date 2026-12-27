@@ -29,3 +29,13 @@ export const bdMobile = (value: string): string | null => {
   const digits = value.trim().replace(/[\s-]/g, '').replace(/^\+?880/, '0');
   return /^01[3-9]\d{8}$/.test(digits) ? digits : null;
 };
+
+/**
+ * Made once per visit to checkout and sent with every try, so a retry never
+ * places a second order. `randomUUID` exists only on a secure page;
+ * `getRandomValues` is there on a plain http address too.
+ */
+export const newCheckoutId = (): string =>
+  typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');

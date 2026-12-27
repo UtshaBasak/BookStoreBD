@@ -1,5 +1,6 @@
 import type { SessionResponse } from '@shared/api.js';
 
+import { withoutTrailingSlashes } from '../utils/address.js';
 import { clearSession, getToken, getUserEmail, setSession } from '../utils/auth.js';
 import { currentLanguage } from '../utils/language.js';
 
@@ -19,7 +20,7 @@ import { currentLanguage } from '../utils/language.js';
  * separately from the API. The refresh cookie will not survive that, so the
  * session ends when the access token expires.
  */
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+export const API_BASE_URL = withoutTrailingSlashes(import.meta.env.VITE_API_URL || '/api');
 
 /** Builds an API URL from a root-relative path. */
 export const apiUrl = (path = ''): string =>

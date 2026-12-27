@@ -215,7 +215,7 @@ export default function BookFilter() {
    */
   const settledPrice = useDebounced(priceFilter);
   const amount = (value: string): number | undefined => {
-    const parsed = parseFloat(value);
+    const parsed = Number.parseFloat(value);
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
   };
 

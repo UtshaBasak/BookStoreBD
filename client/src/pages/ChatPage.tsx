@@ -111,7 +111,7 @@ export default function ChatPage() {
                     setLoading(false);
                 }
             };
-            fetchMessages();
+            void fetchMessages();
 
             // One handler at a time, swapped with the conversation, so a live
             // message is never added twice.
@@ -173,7 +173,7 @@ export default function ChatPage() {
         if (container.scrollTop === 0 && hasMore && !loading && selectedUser) {
             const nextPage = page + 1;
             setPage(nextPage);
-            loadMessages(nextPage);
+            void loadMessages(nextPage);
         }
     };
 
@@ -347,7 +347,7 @@ export default function ChatPage() {
                                         className="chat-delete"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            deleteConversation(user);
+                                            void deleteConversation(user);
                                         }}
                                         title={t('Delete conversation', 'কথোপকথন মুছুন')}
                                         aria-label={t('Delete conversation', 'কথোপকথন মুছুন')}

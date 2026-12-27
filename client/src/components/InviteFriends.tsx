@@ -4,12 +4,12 @@ import { FaCheckCircle, FaClock, FaPaperPlane, FaUserFriends } from 'react-icons
 
 import { useInvites, useSendInvites } from '../hooks/queries.js';
 import { useToast } from '../hooks/useToast.js';
+import { looksLikeEmail } from '../utils/address.js';
 import { messageOf } from '../utils/apiError.js';
 import { formatDate, formatNumber, t } from '../utils/language.js';
 import './InviteFriends.css';
 
 const MAX_AT_ONCE = 5;
-const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Addresses typed with commas, spaces or new lines between them. */
 const addressesIn = (text: string): string[] => [
@@ -41,7 +41,7 @@ export default function InviteFriends() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const emails = addressesIn(to);
-    const wrong = emails.find((email) => !ADDRESS.test(email));
+    const wrong = emails.find((email) => !looksLikeEmail(email));
     if (!emails.length) {
       toast.warning(t('Add a friend’s e-mail address.', 'একজন বন্ধুর ই-মেইল ঠিকানা দিন।'));
       return;
