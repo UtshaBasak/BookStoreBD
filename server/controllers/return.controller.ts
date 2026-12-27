@@ -277,7 +277,7 @@ export const getReturnImage: RequestHandler<{ id: string; index?: string }> = as
     }
 
     const image = request.images?.[Number(req.params.index ?? 0)];
-    if (!serveStoredImage(req, res, image)) {
+    if (!serveStoredImage(req, res, image, { isPrivate: true })) {
       res.status(404).json({ message: t(req, 'Image not found', 'ছবিটি পাওয়া যায়নি') });
     }
   } catch (error) {

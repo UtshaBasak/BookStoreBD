@@ -111,7 +111,7 @@ router.get(
             return;
         }
 
-        if (!serveStoredImage(req, res, message.image)) {
+        if (!serveStoredImage(req, res, message.image, { isPrivate: true })) {
             res.status(404).json({ message: t(req, 'No attachment on that message', 'এই মেসেজে কোনো সংযুক্তি নেই') });
         }
     } catch (error) {
