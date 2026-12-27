@@ -25,7 +25,9 @@
  *                                       how to spot it.
  *   WIDTHS                              comma-separated, default 360,390,768,1280
  */
-const port = process.argv[2];
+import { debuggingPort } from './debuggingPort.mjs';
+
+const port = debuggingPort(process.argv[2], 'node responsivecheck.mjs <port> <base-url> <route> [<route> ...]');
 const base = process.argv[3].replace(/\/$/, '');
 const routes = process.argv.slice(4);
 const widths = (process.env.WIDTHS ?? '360,390,768,1280').split(',').map(Number);
