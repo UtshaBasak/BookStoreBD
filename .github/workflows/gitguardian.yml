@@ -1,11 +1,25 @@
 name: GitGuardian scan
-on: [push, pull_request]
+
+# Each scan uses the free plan's monthly API calls. A branch is scanned through its
+# pull request, and master on every push, rather than on both events for each commit.
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# A newer push to a pull request replaces the scan still running for it. Every push
+# to the default branch has a group of its own, so none of those is skipped.
+concurrency:
+  group: gitguardian-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
   scanning:
     name: GitGuardian scan
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
