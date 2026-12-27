@@ -1,5 +1,7 @@
 import dotenv from 'dotenv';
 
+import { withoutTrailingSlashes } from '../utils/text.js';
+
 // Skipped under Vitest so tests are hermetic. Without this a developer's own
 // server/.env would leak in and a suite could pass or fail depending on which
 // optional integrations they happened to have configured.
@@ -11,7 +13,7 @@ if (!process.env.VITEST) {
 const parseOrigins = (value: string | undefined): string[] =>
   (value ?? '')
     .split(',')
-    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .map((origin) => withoutTrailingSlashes(origin.trim()))
     .filter(Boolean);
 
 const DEFAULT_ORIGINS = ['http://localhost:5173'];
@@ -56,7 +58,7 @@ export const config = {
   // Left unset the request's own host is used, which is right until the site
   // answers on more than one hostname. Trailing slash trimmed so joining a path
   // never produces a double slash.
-  publicSiteUrl: (process.env.PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, ''),
+  publicSiteUrl: withoutTrailingSlashes((process.env.PUBLIC_SITE_URL ?? '').trim()),
   // Explicit level wins; otherwise logger.ts picks one from the environment.
   logLevel: process.env.LOG_LEVEL,
   // Optional. Error reporting stays switched off when this is unset.

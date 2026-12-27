@@ -135,7 +135,7 @@ export interface RotationOptions {
  */
 export const rotateRefreshToken = async (
   presentedToken: unknown,
-  { client, provesDevice, now = Date.now() }: RotationOptions = { client: 'web' }
+  { client, provesDevice, now = Date.now() }: RotationOptions
 ): Promise<RotationResult> => {
   if (typeof presentedToken !== 'string' || !presentedToken) {
     return { ok: false, reason: 'missing' };

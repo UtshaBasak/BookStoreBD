@@ -22,6 +22,7 @@ import { MODERATION_LABELS, type ModerationLabel } from '../prompts/moderation.j
 import { resetGeminiBudgetForTesting, setGeminiTransportForTesting } from '../utils/gemini.js';
 import { chatReasons, listingReasons, reviewReasons } from '../utils/moderation/rules.js';
 import { modelReasons } from '../utils/moderation/model.js';
+import { byCharCode } from '../utils/text.js';
 import { DEFAULT_PACE_MS, pacedLiveTransport } from './liveTransport.js';
 import { MODERATION_CASES, type ChatCase, type ListingCase, type ModerationCase, type ReviewCase } from './moderationCases.js';
 import { RECORDED_LABELS } from './moderationRecorded.js';
@@ -91,7 +92,8 @@ const reviewerEmail = 'reviewer@eval.test';
 
 const rulesForReview = async (item: ReviewCase): Promise<string[]> => {
   const subject = await seedBook({ title: 'Subject Book', author: 'An Author', price: 300, seller: 'seller@eval.test', images: [photoOf(`${item.id}s`)] });
-  await User.create({ username: 'reviewer', email: reviewerEmail, password: 'not-a-real-hash', role: 'user' });
+  // Not a password: a filler for a required field, in a disposable database.
+  await User.create({ username: 'reviewer', email: reviewerEmail, password: 'not-a-real-hash', role: 'user' }); // NOSONAR
   await User.collection.updateOne({ email: reviewerEmail }, { $set: { createdAt: new Date(Date.now() - (item.accountAgeDays ?? 60) * DAY_MS) } });
   if (item.duplicateOf) {
     const other = await seedBook({ title: 'Another Book', author: 'Someone', price: 300, seller: 'seller@eval.test', images: [photoOf(`${item.id}o`)] });
@@ -171,7 +173,7 @@ const rulesForChat = async (item: ChatCase): Promise<string[]> => {
 const predictRules = async (item: ModerationCase): Promise<string[]> => {
   await clearAll();
   const codes = item.kind === 'review' ? await rulesForReview(item) : item.kind === 'listing' ? await rulesForListing(item) : await rulesForChat(item);
-  return [...new Set(codes)].sort();
+  return [...new Set(codes)].sort(byCharCode);
 };
 
 /** Runs the rule layer over the cases, in the current database. */
@@ -184,7 +186,7 @@ export const runRuleLayer = async (cases: ModerationCase[] = MODERATION_CASES): 
     item.expect.forEach((code) => codes.add(code));
     predicted[item.id]?.forEach((code) => codes.add(code));
   }
-  const perRule: RuleStat[] = [...codes].sort().map((code) => {
+  const perRule: RuleStat[] = [...codes].sort(byCharCode).map((code) => {
     let tp = 0;
     let fp = 0;
     let fn = 0;

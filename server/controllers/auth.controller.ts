@@ -643,7 +643,7 @@ const refreshRejected = (req: Request, reason: RotationFailureReason): void => {
 export const refresh: RequestHandler = async (req, res, next) => {
   try {
     const presented = readRefreshCookie(req);
-    const result = await rotateRefreshToken(presented);
+    const result = await rotateRefreshToken(presented, { client: 'web' });
 
     if (!result.ok) {
       clearRefreshCookie(res);

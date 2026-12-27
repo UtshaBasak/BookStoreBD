@@ -89,6 +89,24 @@ describe('with a Gmail API token', () => {
   });
 });
 
+describe('with an App Password', () => {
+  afterEach(() => {
+    vi.doUnmock('nodemailer');
+  });
+
+  it('never sends in the clear: a mail server without TLS is refused', async () => {
+    const sendMail = vi.fn().mockResolvedValue({});
+    const createTransport = vi.fn(() => ({ sendMail }));
+    vi.doMock('nodemailer', () => ({ default: { createTransport } }));
+    const mailer = await loadMailer({ SMTP_USER: GMAIL.SMTP_USER, SMTP_PASS: 'app-password' });
+
+    await mailer.sendMail(MAIL);
+
+    expect(createTransport).toHaveBeenCalledWith(expect.objectContaining({ requireTLS: true }));
+    expect(sendMail).toHaveBeenCalledOnce();
+  });
+});
+
 describe('whether mail can be sent at all', () => {
   it('needs an address and one way to send from it', async () => {
     expect((await loadMailer({ SMTP_USER: GMAIL.SMTP_USER })).mailConfigured()).toBe(false);

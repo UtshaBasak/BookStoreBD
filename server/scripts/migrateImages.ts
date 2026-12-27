@@ -27,6 +27,7 @@ import {
   uploadImage,
 } from '../config/cloudinary.js';
 import { errorMessage } from '../utils/error.js';
+import { maskCredentials } from '../utils/text.js';
 
 const log = (...args: unknown[]): void => console.log('[migrate:images]', ...args);
 
@@ -116,7 +117,7 @@ const main = async () => {
 
   const uri = mongoUri();
   await mongoose.connect(uri);
-  log(`connected to ${uri.replace(/\/\/[^@]*@/, '//***@')}`);
+  log(`connected to ${maskCredentials(uri)}`);
   if (dryRun) log('dry run: nothing will be written');
   if (limit) log(`limited to ${limit} listing(s)`);
 

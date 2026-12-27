@@ -15,6 +15,7 @@ import type { BookType, UserRole } from '@shared/api.js';
 import { assertRequiredEnv, mongoUri } from '../config/env.js';
 import User from '../models/user.model.js';
 import { errorMessage } from '../utils/error.js';
+import { maskCredentials } from '../utils/text.js';
 import AddBook from '../models/AddBook.model.js';
 import { hashPassword } from '../utils/passwordHash.js';
 
@@ -238,7 +239,7 @@ const main = async () => {
   assertRequiredEnv();
   const uri = mongoUri();
   await mongoose.connect(uri);
-  log(`connected to ${uri.replace(/\/\/[^@]*@/, '//***@')}`);
+  log(`connected to ${maskCredentials(uri)}`);
 
   await runSeed({ withReset: process.argv.includes('--reset') });
 

@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomInt, randomUUID } from 'crypto';
 
 import type { Request, RequestHandler, Response } from 'express';
 
@@ -75,7 +75,7 @@ async function generateUniqueOrderNumber(): Promise<string> {
   while (exists) {
     orderNumber = '';
     for (let i = 0; i < 16; i++) {
-      orderNumber += chars.charAt(Math.floor(Math.random() * chars.length));
+      orderNumber += chars.charAt(randomInt(chars.length));
     }
     // Check if this orderNumber already exists
     exists = (await Order.exists({ orderNumber })) !== null;

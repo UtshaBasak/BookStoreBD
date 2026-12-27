@@ -43,7 +43,7 @@ export const serveStoredImage = (
   if (!match || !IMAGE_TYPES.has(match[1])) return false;
 
   const bytes = Buffer.from(match[2], 'base64');
-  const etag = `"${createHash('sha1').update(bytes).digest('base64url')}"`;
+  const etag = `"${createHash('sha256').update(bytes).digest('base64url')}"`;
 
   if (req.headers['if-none-match'] === etag) {
     res.status(304).end();

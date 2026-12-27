@@ -15,6 +15,7 @@ import { saveFlag, type SaveOutcome } from './flags.js';
 import { modelReasons } from './model.js';
 import { chatReasons, listingReasons, reviewReasons, type Reason } from './rules.js';
 import { textHash } from './text.js';
+import { byCharCode } from '../text.js';
 import { embedListing } from '../assistant/semantic.js';
 
 const log = createLogger('moderation');
@@ -140,7 +141,7 @@ const scanChat = async (senderId: Types.ObjectId): Promise<Scanned> => {
     label: sender.username ?? '',
     // Never a copy of private text: the flag points at the messages.
     excerpt: '',
-    fingerprint: createHash('sha256').update(finding.messageIds.map(String).sort().join(',')).digest('hex'),
+    fingerprint: createHash('sha256').update(finding.messageIds.map(String).sort(byCharCode).join(',')).digest('hex'),
     reasons: finding.reasons,
     messageIds: finding.messageIds,
     messageCount: finding.messageCount,
