@@ -34,8 +34,9 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:alpine AS production
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-USER nginx
+# The image's `nginx` user, by number so any host can tell it is not root.
+USER 101
 EXPOSE 8080
 # The page itself, not the API: this container is healthy when nginx serves.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
-  CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
+  CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
