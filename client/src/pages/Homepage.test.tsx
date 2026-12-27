@@ -135,6 +135,21 @@ describe('the first shelves', () => {
   });
 });
 
+describe('the categories menu', () => {
+  it('closes on Escape, wherever the focus is', async () => {
+    renderHomepage();
+    const chip = screen.getByRole('button', { name: /categories/i });
+
+    // Opened by the pointer alone, so the focus is not in the menu.
+    await userEvent.hover(chip);
+    expect(chip).toHaveAttribute('aria-expanded', 'true');
+    expect(document.body).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+
+    expect(chip).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
 describe('the header', () => {
   it('names the shop BookStoreBD, as everywhere else', () => {
     renderHomepage();

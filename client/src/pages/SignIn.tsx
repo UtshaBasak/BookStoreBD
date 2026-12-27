@@ -1,4 +1,4 @@
-import { useState, useEffect, type ChangeEvent, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { FaBookOpen, FaEnvelopeOpenText, FaHeart, FaKey, FaTruck } from 'react-icons/fa';
 
@@ -31,6 +31,13 @@ export default function SignIn() {
         googleEmail ? { twoFactor: true, sentTo: googleEmail, message: t('Enter the 6-digit code we sent to your e-mail.', 'আপনার ই-মেইলে পাঠানো ৬ সংখ্যার কোডটি লিখুন।') } : null
     );
     const [code, setCode] = useState('');
+    // The code is the one thing left to type, so the cursor is put there when
+    // the step opens.
+    const codeRef = useRef<HTMLInputElement>(null);
+    const askingForCode = challenge !== null;
+    useEffect(() => {
+        if (askingForCode) codeRef.current?.focus();
+    }, [askingForCode]);
     const [busy, setBusy] = useState(false);
     const [showForgot, setShowForgot] = useState(false);
     const [forgotEmail, setForgotEmail] = useState('');
@@ -275,7 +282,7 @@ export default function SignIn() {
                                 value={code}
                                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
                                 className="field"
-                                autoFocus
+                                ref={codeRef}
                             />
                         </div>
                         <button type="submit" className="btn btn-primary auth-wide" disabled={busy}>

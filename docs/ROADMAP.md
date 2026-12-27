@@ -6,7 +6,7 @@ All eight are complete.
 
 **Current baseline.** Lint, type-check, build and boot are green from a clean
 `npm ci`, with zero dependency vulnerabilities in all three package roots.
-**571 tests** (397 server, 174 client) gate every push. CodeQL reports five
+**1332 tests** (961 server, 371 client) gate every push. CodeQL reports five
 findings, all confirmed false positives.
 
 | Order | Task | Phase | Depends on | Outcome |
@@ -73,6 +73,21 @@ tar -xzf codeql.tar.gz
 ./codeql/codeql database create db --language=javascript-typescript --source-root=<a copy without node_modules>
 ./codeql/codeql database analyze db javascript-code-scanning.qls --format=sarif-latest --output=out.sarif
 ```
+
+---
+
+## Known SonarQube findings
+
+SonarQube Cloud reported 77 open issues on 27 December 2026. 50 were fixed in
+code. The other 27 are false positives, marked `NOSONAR` on the line, since
+changing the code to avoid them would make it worse.
+
+| Rule | Count | Why it is not a defect |
+| --- | ---: | --- |
+| `S1313` fixed IP address | 22 | `server/config/trustedProxies.ts` lists Cloudflare's published address ranges. Trusting them is the purpose of the file. |
+| `S2068` password in code | 3 | A Bangla label for the password field, the filler password of a disposable evaluation database, and the password the automated tests sign in with. |
+| `S4790` weak hash | 1 | The Have I Been Pwned lookup, explained above under `js/insufficient-password-hash`. |
+| `S5332` unencrypted connection | 1 | `server/utils/mailer.ts` builds a message in memory with nodemailer's stream transport, which opens no connection. The transport that does connect requires TLS. |
 
 ---
 

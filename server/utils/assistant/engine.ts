@@ -73,7 +73,10 @@ const BOOKISH = /\b(books?|novels?|authors?|writers?|titles?|isbn|edition|publis
 const GENERAL = [
   /\b(write|compose|draft|generate)\b.{0,40}\b(essay|poem|story|code|program|script|letter|email|paragraph|cv|resume|caption|speech|summary)\b/i,
   /\b(python|javascript|typescript|java|c\+\+|html|css|sql|regex|excel formula|leetcode)\b/i,
-  /\btranslate\b|\bsolve\b.{0,20}\b(equation|problem|sum)\b|\b\d+\s*[-+*/x×÷^]\s*\d+\s*=?\s*\??$/i,
+  /\btranslate\b/i,
+  /\bsolve\b.{0,20}\b(equation|problem|sum)\b/i,
+  // A bare sum at the end of the message: "12 x 4 = ?".
+  /\b\d+\s*[-+*/x×÷^]\s*\d+\s*(?:=\s*)?\??$/i,
   /\b(weather|forecast|news|headline|stock market|share price|bitcoin|crypto|cricket score|football score|match score|horoscope|lottery)\b/i,
   /\b(recipe|joke|riddle|homework|assignment|capital of|who is the (president|prime minister)|girlfriend|boyfriend)\b/i,
   /রচনা লিখ|কবিতা লিখ|গল্প লিখ|অনুবাদ কর|আবহাওয়া|খেলার স্কোর|রেসিপি|কৌতুক|জোকস|হোমওয়ার্ক/,
@@ -157,7 +160,9 @@ export const cleanReply = (text: string): string =>
     // [label](address) keeps the label; the address is dropped.
     .replace(/\[([^\]]{1,200})\]\([^)]*\)/g, '$1')
     .replace(/\b(?:https?:\/\/|www\.)\S+/gi, '')
-    .replace(/[ \t]+\n/g, '\n')
+    .split('\n')
+    .map((line) => line.trimEnd())
+    .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
     .slice(0, MAX_REPLY_CHARS);

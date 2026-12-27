@@ -199,7 +199,7 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 const retryDelayOf = (body: unknown): number | undefined => {
   const details = (body as { error?: { details?: { '@type'?: string; retryDelay?: string }[] } } | null)?.error?.details;
   const info = details?.find((detail) => detail['@type']?.endsWith('RetryInfo'));
-  const seconds = info?.retryDelay ? Number.parseFloat(info.retryDelay) : NaN;
+  const seconds = info?.retryDelay ? Number.parseFloat(info.retryDelay) : Number.NaN;
   return Number.isFinite(seconds) ? seconds * 1000 : undefined;
 };
 
@@ -339,9 +339,10 @@ export const generate = async (request: GenerateRequest): Promise<GenerateResult
 
 /** Pulls the JSON out of an answer asked for in JSON, or null if it is not JSON. */
 export const parseJsonAnswer = (text: string): unknown => {
-  const trimmed = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const opened = text.trim().replace(/^```(?:json)?/i, '');
+  const answer = opened.endsWith('```') ? opened.slice(0, -3) : opened;
   try {
-    return JSON.parse(trimmed);
+    return JSON.parse(answer.trim());
   } catch {
     return null;
   }

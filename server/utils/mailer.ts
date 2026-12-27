@@ -78,7 +78,8 @@ const accessToken = async (): Promise<string> => {
 
 /** The whole message as RFC 822, built by nodemailer without sending it. */
 const compose = async (mail: OutgoingMail): Promise<Buffer> => {
-  const composer = nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' });
+  // Nothing leaves the process here, so there is no connection to encrypt.
+  const composer = nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'unix' }); // NOSONAR
   const info = await composer.sendMail({ from: sender(), ...mail });
   return info.message as Buffer;
 };
@@ -103,6 +104,8 @@ const sendWithGmailApi = async (mail: OutgoingMail): Promise<void> => {
 const sendWithSmtp = async (mail: OutgoingMail): Promise<void> => {
   const transport = nodemailer.createTransport({
     service: config.smtp.service,
+    // Never in the clear: a server that offers no TLS is refused.
+    requireTLS: true,
     auth: { user: config.smtp.user, pass: config.smtp.pass },
   });
   await transport.sendMail({ from: sender(), ...mail });

@@ -508,7 +508,7 @@ unprivileged with `NODE_ENV=production` and a health check.
 | `CLOUDINARY_CLOUD_NAME` | | — | Enables image hosting |
 | `CLOUDINARY_API_KEY` | | — | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | | — | Signs uploads. Keep it secret |
-| `SMTP_SERVICE` | | `gmail` | Nodemailer service name |
+| `SMTP_SERVICE` | | `gmail` | Nodemailer service name. The server must offer TLS |
 | `SMTP_USER` | ✅ ¹ | — | The sender's address |
 | `SMTP_PASS` | ✅ ¹ | — | SMTP or App Password |
 | `GMAIL_CLIENT_ID` | ¹ | — | Google Cloud OAuth client, for Gmail's API |

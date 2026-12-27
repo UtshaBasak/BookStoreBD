@@ -38,7 +38,7 @@ export default function ChatWindow({ receiver, receiverName, onClose, initialDra
         sender: receiver,
         receiver: userEmail
       })
-    });
+    }).catch(err => reportError('Could not mark the chat as read:', err));
 
     // Load chat history
     apiFetch(`${API_BASE_URL}/chat/messages?sender=${userEmail}&receiver=${receiver}`)

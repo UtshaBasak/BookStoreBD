@@ -28,7 +28,7 @@ const usernameTaken = (req: Parameters<typeof t>[0]): string =>
     t(req, 'Username already exists', 'এই ইউজারনেমটি আগেই নেওয়া হয়েছে');
 
 /** What each required field is called in Bangla, for the message that it cannot be empty. */
-const FIELD_BN: Record<string, string> = { username: 'ইউজারনেম', email: 'ই-মেইল', password: 'পাসওয়ার্ড' };
+const FIELD_BN: Record<string, string> = { username: 'ইউজারনেম', email: 'ই-মেইল', password: 'পাসওয়ার্ড' }; // NOSONAR: a label, not a password
 
 // Fetch user profile
 export const getUserProfile = async (

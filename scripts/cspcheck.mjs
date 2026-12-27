@@ -4,7 +4,9 @@
  *
  * Usage: node cspcheck.mjs <debugging-port> <url> [<url> ...]
  */
-const port = process.argv[2];
+import { debuggingPort } from './debuggingPort.mjs';
+
+const port = debuggingPort(process.argv[2], 'node cspcheck.mjs <debugging-port> <url> [<url> ...]');
 const urls = process.argv.slice(3);
 
 const listTargets = async () => {

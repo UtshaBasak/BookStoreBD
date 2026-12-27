@@ -8,7 +8,7 @@ WORKDIR /app
 # ---------------------------------------------------------------------------
 FROM base AS development
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY . .
 EXPOSE 5173
 # --host binds to every interface; without it the dev server is unreachable
@@ -20,7 +20,7 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 # ---------------------------------------------------------------------------
 FROM base AS build
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY . .
 # Baked into the bundle at build time, so it must be supplied here rather than
 # at run time.

@@ -1,5 +1,6 @@
 import type { CorsOptions } from 'cors';
 
+import { withoutTrailingSlashes } from '../utils/text.js';
 import { config } from './env.js';
 
 /**
@@ -8,7 +9,7 @@ import { config } from './env.js';
  */
 export const corsOptions: CorsOptions = {
   origin(origin, callback) {
-    if (!origin || config.corsOrigins.includes(origin.replace(/\/+$/, ''))) {
+    if (!origin || config.corsOrigins.includes(withoutTrailingSlashes(origin))) {
       return callback(null, true);
     }
     // A 403 rather than a 500: a request from another site is a refusal, not a

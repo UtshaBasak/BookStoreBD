@@ -62,6 +62,8 @@ describe('two-step sign-in', () => {
     await fillAndSubmit();
     expect(await screen.findByRole('heading', { name: /check your e-mail/i })).toBeInTheDocument();
     expect(screen.getByText(/enter the 6-digit code we sent to r•••@test\.com/i)).toBeInTheDocument();
+    // Ready to type, without having to find the field first.
+    expect(screen.getByLabelText(/sign-in code/i)).toHaveFocus();
 
     await userEvent.type(screen.getByLabelText(/sign-in code/i), '123456');
     await userEvent.click(screen.getByRole('button', { name: /verify and sign in/i }));

@@ -150,7 +150,9 @@ describe('the Gemini client', () => {
   it('reads JSON answers, with or without a code fence, and nothing else', () => {
     expect(parseJsonAnswer('{"label":"ok"}')).toEqual({ label: 'ok' });
     expect(parseJsonAnswer('```json\n{"a":1}\n```')).toEqual({ a: 1 });
+    expect(parseJsonAnswer('```\n[1, 2]\n\n```  ')).toEqual([1, 2]);
     expect(parseJsonAnswer('not json')).toBeNull();
+    expect(parseJsonAnswer('```')).toBeNull();
   });
 });
 

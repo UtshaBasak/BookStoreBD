@@ -69,7 +69,7 @@ export default function SellerBookList() {
           const res = await apiFetch(`${API_BASE_URL}/book/update-price/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ price: parseInt(changes.price, 10) })
+            body: JSON.stringify({ price: Number.parseInt(changes.price, 10) })
           });
           if (!res.ok) kept.price = changes.price;
         }
@@ -77,7 +77,7 @@ export default function SellerBookList() {
           const res = await apiFetch(`${API_BASE_URL}/book/update-stock/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ stock: parseInt(changes.stock, 10) })
+            body: JSON.stringify({ stock: Number.parseInt(changes.stock, 10) })
           });
           if (!res.ok) kept.stock = changes.stock;
         }

@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'crypto';
 
 import type { Request, RequestHandler, Response } from 'express';
 
@@ -126,12 +126,13 @@ const usernameFor = async (name: string, email: string): Promise<string> => {
       .normalize('NFKD')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '')
+      // Runs are single by now, so there is one at most at each end.
+      .replace(/^_|_$/g, '')
       .slice(0, 20) || 'reader';
   const padded = base.length < 3 ? `${base}_reader` : base;
   if (!(await User.exists({ username: padded }))) return padded;
   for (let attempt = 0; attempt < 20; attempt += 1) {
-    const candidate = `${padded}_${Math.floor(100 + Math.random() * 9900)}`;
+    const candidate = `${padded}_${randomInt(100, 10_000)}`;
     if (!(await User.exists({ username: candidate }))) return candidate;
   }
   return `${padded}_${base64url(randomBytes(4))}`;

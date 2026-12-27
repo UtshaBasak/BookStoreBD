@@ -11,6 +11,7 @@
 import { SHOP_LOCATION, SUPPORT_EMAIL } from '../config/contact.js';
 import { bnDigits, inLanguage, type Language } from './language.js';
 import { OTP_TTL_MS } from './otpStore.js';
+import { withoutTrailingSlashes } from './text.js';
 
 const SHOP = 'BookStoreBD';
 const SUPPORT = SUPPORT_EMAIL;
@@ -51,7 +52,7 @@ const num = (language: Language, value: number | string): string => (language ==
 
 /** The site's address, when known, for a link back to it. */
 const siteUrl = (): string =>
-  (process.env.PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '');
+  withoutTrailingSlashes((process.env.PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || '').trim());
 
 /**
  * The frame every message shares: a coloured header with the shop's name and

@@ -111,6 +111,7 @@ function FlagDrawer({ id, onClose }: { id: Id; onClose: () => void }) {
   const flag = query.data;
   const toast = useToast();
   const drawerRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'view' | 'remove' | 'message'>('view');
   const [note, setNote] = useState('');
   const [reason, setReason] = useState('');
@@ -136,8 +137,16 @@ function FlagDrawer({ id, onClose }: { id: Id; onClose: () => void }) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
+    // A press on the dimmed page around the drawer closes it, as Escape does.
+    const onPress = (event: MouseEvent) => {
+      if (event.target === backdropRef.current) onClose();
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onPress);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPress);
+    };
   }, [onClose]);
 
   const done = (message: string) => {
@@ -205,7 +214,7 @@ function FlagDrawer({ id, onClose }: { id: Id; onClose: () => void }) {
   };
 
   return (
-    <div className="sf-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="sf-backdrop" ref={backdropRef}>
       <div
         className="sf-drawer"
         role="dialog"

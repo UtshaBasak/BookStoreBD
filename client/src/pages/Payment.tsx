@@ -14,7 +14,8 @@ import QuantityStepper from '../components/QuantityStepper.js';
 import CopyButton from '../components/CopyButton.js';
 import { isOwnProfile } from '../utils/profile.js';
 import { getUserEmail } from '../utils/auth.js';
-import { CONFIRMED_ORDER_KEY, bdMobile, forgetConfirmedOrder } from '../utils/checkout.js';
+import { looksLikeEmail } from '../utils/address.js';
+import { CONFIRMED_ORDER_KEY, bdMobile, forgetConfirmedOrder, newCheckoutId } from '../utils/checkout.js';
 import { safeImageSrc, PLACEHOLDER_IMAGE } from '../utils/safeImageSrc.js';
 import { sized, IMAGE_WIDTHS } from '../utils/imageUrl.js';
 import { deliveryChargeFor, promotionDescription, site, sitePayment } from '../config/site.js';
@@ -48,12 +49,6 @@ interface ConfirmedOrder {
   /** Why the promo code was not applied, when it was not. */
   promoMessage?: string;
 }
-
-/** Made once per visit to checkout and sent with every try, so a retry never places a second order. */
-const newCheckoutId = (): string =>
-  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
 /** Why the server left a book out of an order, or ordered fewer copies, in a few words. */
 const leftOutReason = (item: UnavailableItem): string => {
@@ -212,7 +207,7 @@ export default function Payment() {
   const address = addressEdit ?? own?.address ?? '';
   const phoneNumber = bdMobile(phone);
   const contactEmail = (contactEmailEdit ?? email).trim();
-  const contactEmailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
+  const contactEmailOk = looksLikeEmail(contactEmail);
   const phoneProblem = phoneTouched && phone.trim() && !phoneNumber
     ? t('Enter an 11-digit mobile number, like 01712345678.', '১১ সংখ্যার মোবাইল নম্বর দিন, যেমন 01712345678।')
     : '';

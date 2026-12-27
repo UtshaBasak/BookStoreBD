@@ -29,7 +29,8 @@ const clientId = process.env.GMAIL_CLIENT_ID?.trim();
 const clientSecret = process.env.GMAIL_CLIENT_SECRET?.trim();
 const account = process.env.SMTP_USER?.trim();
 
-const say = (...lines: string[]): void => console.log(lines.map((l) => `[gmail] ${l}`).join('\n'));
+/** One line each: a line break inside a value, such as Google's error text, cannot start a line of its own. */
+const say = (...lines: string[]): void => console.log(lines.map((l) => `[gmail] ${l.replace(/[\r\n]/g, ' ')}`).join('\n'));
 
 if (!clientId || !clientSecret) {
   say(
@@ -45,7 +46,7 @@ const saveToEnv = (key: string, value: string): void => {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const line = `${key}=${value}`;
   const pattern = new RegExp(`^${key}=.*$`, 'm');
-  const next = pattern.test(text) ? text.replace(pattern, line) : `${text.replace(/\s*$/, '')}${eol}${line}${eol}`;
+  const next = pattern.test(text) ? text.replace(pattern, line) : `${text.trimEnd()}${eol}${line}${eol}`;
   writeFileSync(ENV_FILE, next);
 };
 
