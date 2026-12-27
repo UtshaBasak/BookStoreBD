@@ -296,13 +296,15 @@ describe('one photograph from a return request', () => {
     expect((await request.get(`/return/requests/${String(created._id)}/image/0`)).status).toBe(401);
   });
 
-  it('can be cached and revalidated', async () => {
+  // Only some people may see it, so no browser or shared cache may keep a copy.
+  it('is never kept by a browser or a cache on the way', async () => {
     const admin = await createSignedInUser(request, { email: 'admin@test.com', role: 'admin' });
     const created = await makeReturn();
     const url = `/return/requests/${String(created._id)}/image/0`;
 
     const first = await request.get(url).set('Authorization', admin.auth);
-    expect(first.headers['cache-control']).toMatch(/public, max-age=\d+/);
+    expect(first.status).toBe(200);
+    expect(first.headers['cache-control']).toBe('private, no-store');
 
     const again = await request
       .get(url)
@@ -310,6 +312,7 @@ describe('one photograph from a return request', () => {
       .set('If-None-Match', first.headers.etag);
 
     expect(again.status).toBe(304);
+    expect(again.headers['cache-control']).toBe('private, no-store');
   });
 
   it('404s for an index that is not there', async () => {

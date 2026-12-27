@@ -14,10 +14,21 @@ const DATA_URI = /^data:([\w/+.-]+);base64,(.*)$/s;
  * Served as their own request rather than inside JSON, they are cached,
  * revalidated with an ETag, and fetched only when looked at.
  *
+ * An image only some people may see is served with `isPrivate`: no browser, and
+ * no cache on the way, may then keep a copy of it.
+ *
  * Returns false when there is nothing to serve, so the caller can 404 in
  * whatever words suit it.
  */
-export const serveStoredImage = (req: Request, res: Response, image: unknown): boolean => {
+export const serveStoredImage = (
+  req: Request,
+  res: Response,
+  image: unknown,
+  { isPrivate = false }: { isPrivate?: boolean } = {}
+): boolean => {
+  // Before any answer, so that a redirect, a 304 and a 404 say it too.
+  if (isPrivate) res.setHeader('Cache-Control', 'private, no-store');
+
   if (typeof image !== 'string' || image.length === 0) return false;
 
   // Hosted elsewhere: it is already an address, so send the caller there.
@@ -42,7 +53,7 @@ export const serveStoredImage = (req: Request, res: Response, image: unknown): b
   res.setHeader('ETag', etag);
   // Replaceable, so not immutable - but a day of cache with revalidation after
   // it costs one 304 rather than a re-download.
-  res.setHeader('Cache-Control', 'public, max-age=86400');
+  if (!isPrivate) res.setHeader('Cache-Control', 'public, max-age=86400');
   res.type(match[1]).send(bytes);
   return true;
 };

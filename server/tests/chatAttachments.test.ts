@@ -112,13 +112,15 @@ describe('one attachment', () => {
     expect((await request.get(`/chat/messages/${String(message._id)}/image`)).status).toBe(401);
   });
 
-  it('can be cached and revalidated', async () => {
+  // Only some people may see it, so no browser or shared cache may keep a copy.
+  it('is never kept by a browser or a cache on the way', async () => {
     const message = await sent();
     const alice = await createSignedInUser(request, { email: ALICE });
     const url = `/chat/messages/${String(message._id)}/image`;
 
     const first = await request.get(url).set('Authorization', alice.auth);
-    expect(first.headers['cache-control']).toMatch(/public, max-age=\d+/);
+    expect(first.status).toBe(200);
+    expect(first.headers['cache-control']).toBe('private, no-store');
 
     const again = await request
       .get(url)
@@ -126,6 +128,7 @@ describe('one attachment', () => {
       .set('If-None-Match', first.headers.etag);
 
     expect(again.status).toBe(304);
+    expect(again.headers['cache-control']).toBe('private, no-store');
   });
 
   it('404s for a message with no attachment', async () => {
