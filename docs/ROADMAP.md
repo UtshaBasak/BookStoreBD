@@ -76,6 +76,21 @@ tar -xzf codeql.tar.gz
 
 ---
 
+## Known SonarQube findings
+
+SonarQube Cloud reported 77 open issues on 27 December 2026. 50 were fixed in
+code. The other 27 are false positives, marked `NOSONAR` on the line, since
+changing the code to avoid them would make it worse.
+
+| Rule | Count | Why it is not a defect |
+| --- | ---: | --- |
+| `S1313` fixed IP address | 22 | `server/config/trustedProxies.ts` lists Cloudflare's published address ranges. Trusting them is the purpose of the file. |
+| `S2068` password in code | 3 | A Bangla label for the password field, the filler password of a disposable evaluation database, and the password the automated tests sign in with. |
+| `S4790` weak hash | 1 | The Have I Been Pwned lookup, explained above under `js/insufficient-password-hash`. |
+| `S5332` unencrypted connection | 1 | `server/utils/mailer.ts` builds a message in memory with nodemailer's stream transport, which opens no connection. The transport that does connect requires TLS. |
+
+---
+
 ## 1 · Automated tests
 
 Tests underpin every later task: the defects in the initial audit (a 404 on
